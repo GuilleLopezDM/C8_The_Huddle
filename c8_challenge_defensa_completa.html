@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Challenge 8 — Defensa completa del proyecto</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3d;
+    --accent: #7c6af7;
+    --accent2: #3ecfb0;
+    --accent3: #f76a6a;
+    --accent4: #f7a94a;
+    --blue: #82aaff;
+    --text: #e8e8f0;
+    --muted: #9797bd;
+    --mono: 'Space Mono', Consolas, monospace;
+    --sans: 'Syne', system-ui, sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--bg); color:var(--text); font-family:var(--sans); line-height:1.7; }
+  .hero { padding:82px 40px 58px; border-bottom:1px solid var(--border); position:relative; overflow:hidden; }
+  .hero::before { content:''; position:absolute; top:-120px; left:-120px; width:540px; height:540px; background:radial-gradient(circle, rgba(124,106,247,.18) 0%, transparent 70%); pointer-events:none; }
+  .hero::after { content:''; position:absolute; bottom:-90px; right:-90px; width:460px; height:460px; background:radial-gradient(circle, rgba(62,207,176,.13) 0%, transparent 70%); pointer-events:none; }
+  .hero-label { position:relative; font-family:var(--mono); font-size:11px; color:var(--accent); letter-spacing:.15em; text-transform:uppercase; margin-bottom:16px; }
+  .hero h1 { position:relative; font-size:clamp(34px, 5.4vw, 68px); line-height:1.05; font-weight:800; letter-spacing:-.025em; margin-bottom:20px; max-width:1050px; }
+  .hero h1 span { color:var(--accent); }
+  .hero-sub { position:relative; color:var(--muted); max-width:860px; font-family:var(--mono); font-size:13px; }
+  .badges { position:relative; display:flex; gap:10px; margin-top:28px; flex-wrap:wrap; }
+  .badge { font-family:var(--mono); font-size:11px; padding:5px 12px; border-radius:4px; border:1px solid; }
+  .badge-purple { color:var(--accent); border-color:var(--accent); background:rgba(124,106,247,.08); }
+  .badge-teal { color:var(--accent2); border-color:var(--accent2); background:rgba(62,207,176,.08); }
+  .badge-red { color:var(--accent3); border-color:var(--accent3); background:rgba(247,106,106,.08); }
+  .badge-amber { color:var(--accent4); border-color:var(--accent4); background:rgba(247,169,74,.08); }
+  nav { position:sticky; top:0; z-index:100; background:rgba(10,10,15,.95); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:0 40px; display:flex; overflow-x:auto; }
+  nav a { font-family:var(--mono); font-size:12px; color:var(--muted); text-decoration:none; padding:16px 18px; border-bottom:2px solid transparent; white-space:nowrap; transition:.2s; }
+  nav a:hover { color:var(--text); }
+  nav a.active { color:var(--accent); border-bottom-color:var(--accent); }
+  main { max-width:1120px; margin:0 auto; padding:58px 40px; }
+  section { margin-bottom:78px; }
+  .section-header { display:flex; align-items:center; gap:16px; margin-bottom:32px; }
+  .section-num { font-family:var(--mono); font-size:11px; color:var(--accent); background:rgba(124,106,247,.1); border:1px solid rgba(124,106,247,.3); padding:4px 10px; border-radius:4px; letter-spacing:.1em; }
+  .section-num.teal { color:var(--accent2); background:rgba(62,207,176,.1); border-color:rgba(62,207,176,.3); }
+  .section-num.red { color:var(--accent3); background:rgba(247,106,106,.1); border-color:rgba(247,106,106,.3); }
+  .section-num.amber { color:var(--accent4); background:rgba(247,169,74,.1); border-color:rgba(247,169,74,.3); }
+  h2 { font-size:28px; font-weight:700; letter-spacing:-.01em; }
+  .divider { height:1px; background:linear-gradient(90deg, var(--accent) 0%, transparent 100%); margin-bottom:34px; opacity:.33; }
+  .card-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:24px; transition:.2s; }
+  .card:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .card-icon { font-size:24px; margin-bottom:12px; display:block; }
+  .card-title { font-size:15px; font-weight:700; margin-bottom:12px; }
+  .card p, .card li { font-size:13px; color:var(--muted); line-height:1.75; font-family:var(--mono); }
+  .concept { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:28px 32px; margin-bottom:20px; }
+  .concept h3 { font-size:18px; font-weight:700; margin-bottom:12px; color:var(--text); }
+  .concept p { font-size:14px; color:var(--muted); margin-bottom:14px; line-height:1.8; font-family:var(--mono); }
+  .concept ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .concept li { font-size:13px; font-family:var(--mono); color:var(--muted); padding-left:22px; position:relative; }
+  .concept li::before { content:'→'; position:absolute; left:0; color:var(--accent); }
+  .tip { background:rgba(124,106,247,.07); border:1px solid rgba(124,106,247,.25); border-radius:8px; padding:16px 20px; font-size:13px; font-family:var(--mono); color:var(--muted); margin:20px 0; }
+  .tip strong { color:var(--accent); }
+  .warnbox { background:rgba(247,169,74,.07); border:1px solid rgba(247,169,74,.25); border-radius:8px; padding:16px 20px; font-size:13px; font-family:var(--mono); color:var(--muted); margin:20px 0; }
+  .warnbox strong { color:var(--accent4); }
+  pre { background:#0d0d14; border:1px solid var(--border); border-radius:8px; padding:20px 24px; overflow-x:auto; margin:16px 0; font-family:var(--mono); font-size:12px; line-height:1.7; color:var(--text); }
+  code { font-family:var(--mono); color:var(--accent2); }
+  .str { color:#c3e88d; } .cm { color:#6b7890; font-style:italic; } .num { color:#f78c6c; } .key { color:#82aaff; } .bad { color:#f76a6a; } .good { color:#3ecfb0; } .warn { color:#f7a94a; }
+  .flow { display:flex; flex-direction:column; gap:0; max-width:900px; margin:0 auto; }
+  .flow-node { display:flex; align-items:flex-start; gap:20px; }
+  .flow-line { display:flex; flex-direction:column; align-items:center; padding-top:5px; }
+  .dot { width:14px; height:14px; border-radius:50%; flex-shrink:0; border:2px solid var(--accent); background:rgba(124,106,247,.2); }
+  .connector { width:2px; flex:1; min-height:32px; background:var(--border); }
+  .flow-content { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px 20px; margin-bottom:8px; flex:1; }
+  .flow-content h4 { font-size:14px; font-weight:700; margin-bottom:6px; color:var(--text); }
+  .flow-content p { font-size:12px; color:var(--muted); font-family:var(--mono); }
+  .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:10px; }
+  table { width:100%; border-collapse:collapse; min-width:720px; }
+  th { font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); text-align:left; padding:12px 16px; border-bottom:1px solid var(--border); background:#0d0d14; }
+  td { padding:13px 16px; border-bottom:1px solid rgba(42,42,61,.55); font-size:13px; font-family:var(--mono); vertical-align:top; color:var(--muted); }
+  tr:hover td { background:rgba(255,255,255,.02); }
+  .td-strong { color:var(--text); font-weight:700; }
+  .q-category { font-family:var(--mono); font-size:11px; color:var(--accent); letter-spacing:.1em; text-transform:uppercase; padding:24px 0 10px; border-bottom:1px solid var(--border); margin-bottom:4px; }
+  .q-item { display:flex; gap:16px; border-bottom:1px solid var(--border); cursor:pointer; border-radius:6px; padding:14px 16px; transition:.15s; }
+  .q-item:hover { background:var(--surface); }
+  .q-num { font-family:var(--mono); font-size:11px; color:var(--accent); min-width:32px; padding-top:2px; }
+  .q-text { font-size:14px; color:var(--text); flex:1; }
+  .q-answer { display:none; font-size:13px; color:var(--muted); font-family:var(--mono); line-height:1.75; margin-top:10px; padding:14px 16px; background:var(--surface2); border-left:2px solid var(--accent); border-radius:0 6px 6px 0; }
+  .q-item.open .q-answer { display:block; }
+  .q-difficulty { font-family:var(--mono); font-size:10px; padding:3px 8px; border-radius:3px; height:fit-content; margin-top:3px; white-space:nowrap; }
+  .easy { background:rgba(62,207,176,.12); color:var(--accent2); } .medium { background:rgba(247,169,74,.12); color:var(--accent4); } .hard { background:rgba(247,106,106,.12); color:var(--accent3); }
+  .checklist { display:flex; flex-direction:column; gap:10px; }
+  .check-item { display:flex; gap:14px; align-items:flex-start; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px 18px; }
+  .check-box { width:18px; height:18px; border:2px solid var(--accent); border-radius:4px; flex-shrink:0; margin-top:2px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:12px; transition:.15s; }
+  .check-box.checked { background:var(--accent); color:white; }
+  .check-label { font-size:13px; font-family:var(--mono); color:var(--muted); }
+  .check-label strong { color:var(--text); display:block; margin-bottom:2px; }
+  .mini-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; }
+  footer { text-align:center; padding:40px; color:var(--muted); font-family:var(--mono); font-size:12px; border-top:1px solid var(--border); }
+  @media (max-width: 720px) { .hero, main, nav { padding-left:20px; padding-right:20px; } .concept { padding:22px; } .q-item { align-items:flex-start; } }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-label">// Challenge_8 — The Huddle explicado para defender</div>
+  <h1>The Huddle<br><span>arquitectura, flujo, CRUD y preguntas</span></h1>
+  <p class="hero-sub">Guía visual para explicar tu proyecto completo: estructura MVC, flujo de requests, endpoints, votos, persistencia, JavaScript puro y respuestas para preguntas técnicas del challenge.</p>
+  <div class="badges"><span class="badge badge-purple">Node + Express</span><span class="badge badge-teal">EJS + MVC</span><span class="badge badge-red">CRUD + votos</span><span class="badge badge-amber">JS puro</span></div>
+</div>
+<nav><a href="#resumen" class="active">Resumen</a><a href="#estructura" class="">Estructura</a><a href="#mvc" class="">MVC</a><a href="#flujo" class="">Flujo</a><a href="#crud" class="">CRUD</a><a href="#votos" class="">Votos</a><a href="#http" class="">HTTP</a><a href="#persistencia" class="">Persistencia</a><a href="#defensa" class="">Defensa</a><a href="#preguntas" class="">Preguntas</a><a href="#checklist" class="">Checklist</a></nav>
+<main>
+
+<section id="resumen">
+  <div class="section-header"><span class="section-num">01</span><h2>Resumen del Challenge 8</h2></div>
+  <div class="divider"></div>
+  <div class="card-grid">
+    <div class="card"><span class="card-icon">🗂️</span><div class="card-title">Temas de aprendizaje</div><p>El usuario puede crear, leer, editar y eliminar temas como “Node.js”, “Express” o “JavaScript”.</p></div>
+    <div class="card"><span class="card-icon">🔗</span><div class="card-title">Enlaces por tema</div><p>Cada tema puede tener enlaces útiles. También se pueden crear, editar y eliminar.</p></div>
+    <div class="card"><span class="card-icon">▲</span><div class="card-title">Votos</div><p>Los usuarios pueden votar temas y enlaces. Los elementos con más votos suben en la lista.</p></div>
+    <div class="card"><span class="card-icon">⚡</span><div class="card-title">Interfaz dinámica</div><p>Después de cada acción, el frontend actualiza la pantalla con JavaScript puro sin recargar la página completa.</p></div>
+  </div>
+  <div class="concept">
+    <h3>Tu proyecto en una frase</h3>
+    <p>The Huddle es una aplicación web educativa hecha con Node.js, Express, EJS y JavaScript puro que permite administrar temas de aprendizaje, guardar enlaces dentro de cada tema y ordenar todo por votos.</p>
+  </div>
+</section>
+
+<section id="estructura">
+  <div class="section-header"><span class="section-num teal">02</span><h2>Estructura del proyecto</h2></div>
+  <div class="divider"></div>
+<pre>C8_The_Huddle/
+├── app.js
+├── package.json
+├── data/
+│   └── db.json
+├── public/
+│   ├── css/styles.css
+│   └── js/app.js
+├── src/
+│   ├── controllers/topicController.js
+│   ├── models/topicModel.js
+│   └── routes/topicRoutes.js
+└── views/
+    ├── index.ejs
+    └── not-found.ejs</pre>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parte</th><th>Archivo/carpeta</th><th>Responsabilidad</th></tr></thead>
+      <tbody>
+        <tr><td class="td-strong">Servidor</td><td><code>app.js</code></td><td>Configura Express, EJS, JSON, archivos estáticos, rutas y 404.</td></tr>
+        <tr><td class="td-strong">Rutas</td><td><code>src/routes/topicRoutes.js</code></td><td>Define los endpoints y los conecta con controladores.</td></tr>
+        <tr><td class="td-strong">Controlador</td><td><code>src/controllers/topicController.js</code></td><td>Valida requests, llama al modelo y responde HTML o JSON.</td></tr>
+        <tr><td class="td-strong">Modelo</td><td><code>src/models/topicModel.js</code></td><td>Lee/escribe db.json, modifica datos, suma votos y ordena.</td></tr>
+        <tr><td class="td-strong">Vista</td><td><code>views/index.ejs</code></td><td>Renderiza la página inicial y entrega los datos iniciales al frontend.</td></tr>
+        <tr><td class="td-strong">Frontend</td><td><code>public/js/app.js</code></td><td>Maneja formularios, clicks, fetch y renderizado dinámico.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="mvc">
+  <div class="section-header"><span class="section-num amber">03</span><h2>MVC aplicado a tu C8</h2></div>
+  <div class="divider"></div>
+  <div class="mini-grid">
+    <div class="card"><span class="card-icon">📦</span><div class="card-title">Modelo</div><p><code>topicModel.js</code> representa y modifica los datos. No sabe de botones ni de HTML. Sabe leer, escribir, crear, actualizar, borrar, votar y ordenar.</p></div>
+    <div class="card"><span class="card-icon">🖼️</span><div class="card-title">Vista</div><p><code>index.ejs</code> y <code>not-found.ejs</code> son lo que el usuario ve. EJS mezcla HTML con datos del servidor.</p></div>
+    <div class="card"><span class="card-icon">🧠</span><div class="card-title">Controlador</div><p><code>topicController.js</code> recibe la request, valida, llama al modelo y decide qué respuesta mandar.</p></div>
+  </div>
+  <div class="tip"><strong>Frase para defender:</strong><br>“Separé por MVC para que las rutas no tengan lógica de negocio, el modelo no dependa de Express y las vistas no manejen persistencia”.</div>
+</section>
+
+<section id="flujo">
+  <div class="section-header"><span class="section-num red">04</span><h2>Flujo completo del proyecto</h2></div>
+  <div class="divider"></div>
+  <div class="flow">
+    <div class="flow-node"><div class="flow-line"><div class="dot"></div><div class="connector"></div></div><div class="flow-content"><h4>1. Usuario interactúa</h4><p>Completa un formulario o toca un botón: crear, editar, eliminar o votar.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="dot" style="border-color:#3ecfb0;background:rgba(62,207,176,.2)"></div><div class="connector"></div></div><div class="flow-content"><h4>2. Frontend JS captura el evento</h4><p><code>addEventListener</code> evita la recarga, obtiene IDs y arma una request con fetch.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="dot" style="border-color:#f7a94a;background:rgba(247,169,74,.2)"></div><div class="connector"></div></div><div class="flow-content"><h4>3. Express recibe la ruta</h4><p><code>topicRoutes.js</code> manda la request al controlador correcto.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="dot" style="border-color:#82aaff;background:rgba(130,170,255,.2)"></div><div class="connector"></div></div><div class="flow-content"><h4>4. Controlador valida</h4><p>Verifica datos obligatorios, maneja errores 400/404 y llama al modelo.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="dot" style="border-color:#f76a6a;background:rgba(247,106,106,.2)"></div><div class="connector"></div></div><div class="flow-content"><h4>5. Modelo modifica db.json</h4><p>Lee datos, actualiza el array, ordena por votos y escribe el archivo.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="dot" style="border-color:#7c6af7;background:rgba(124,106,247,.2)"></div></div><div class="flow-content"><h4>6. Frontend renderiza</h4><p>El servidor devuelve todos los temas actualizados y el frontend redibuja la lista.</p></div></div>
+  </div>
+</section>
+
+<section id="crud">
+  <div class="section-header"><span class="section-num teal">05</span><h2>CRUD y endpoints</h2></div>
+  <div class="divider"></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Acción</th><th>Método</th><th>Ruta</th><th>Qué hace</th></tr></thead>
+      <tbody>
+        <tr><td class="td-strong">Leer página</td><td>GET</td><td><code>/</code></td><td>Renderiza la página principal con EJS.</td></tr>
+        <tr><td class="td-strong">Leer temas</td><td>GET</td><td><code>/api/topics</code></td><td>Devuelve los temas como JSON.</td></tr>
+        <tr><td class="td-strong">Crear tema</td><td>POST</td><td><code>/topics</code></td><td>Agrega un tema nuevo.</td></tr>
+        <tr><td class="td-strong">Actualizar tema</td><td>PUT</td><td><code>/topics/:topicId</code></td><td>Edita título y descripción.</td></tr>
+        <tr><td class="td-strong">Eliminar tema</td><td>DELETE</td><td><code>/topics/:topicId</code></td><td>Borra el tema completo.</td></tr>
+        <tr><td class="td-strong">Votar tema</td><td>POST</td><td><code>/topics/:topicId/vote</code></td><td>Suma un voto al tema.</td></tr>
+        <tr><td class="td-strong">Crear enlace</td><td>POST</td><td><code>/topics/:topicId/links</code></td><td>Agrega un enlace dentro de un tema.</td></tr>
+        <tr><td class="td-strong">Actualizar enlace</td><td>PUT</td><td><code>/topics/:topicId/links/:linkId</code></td><td>Edita título y URL del enlace.</td></tr>
+        <tr><td class="td-strong">Eliminar enlace</td><td>DELETE</td><td><code>/topics/:topicId/links/:linkId</code></td><td>Borra un enlace.</td></tr>
+        <tr><td class="td-strong">Votar enlace</td><td>POST</td><td><code>/topics/:topicId/links/:linkId/vote</code></td><td>Suma un voto al enlace.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="concept">
+    <h3>CRUD explicado simple</h3>
+    <ul>
+      <li><strong>Create:</strong> crear tema o enlace con POST.</li>
+      <li><strong>Read:</strong> leer página o datos con GET.</li>
+      <li><strong>Update:</strong> editar tema o enlace con PUT.</li>
+      <li><strong>Delete:</strong> eliminar tema o enlace con DELETE.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="votos">
+  <div class="section-header"><span class="section-num amber">06</span><h2>Sistema de votos y ordenamiento</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>Cómo se vota un tema</h3>
+<pre><span class="cm">// frontend</span>
+await request(<span class="str">`/topics/${topicId}/vote`</span>, { method: <span class="str">'POST'</span> });
+
+<span class="cm">// modelo</span>
+topic.votes += <span class="num">1</span>;
+<span class="key">return</span> writeDb(db);</pre>
+    <p>Después de votar, <code>writeDb()</code> vuelve a ordenar todo con <code>sortTopics()</code>. Los temas con más votos quedan arriba. Lo mismo pasa con los enlaces dentro de cada tema.</p>
+  </div>
+  <div class="concept">
+    <h3>Por qué se devuelve toda la lista</h3>
+    <p>Como el voto puede cambiar el orden, devolver todos los temas actualizados simplifica el frontend: solo reemplaza su estado local y llama a <code>render()</code>.</p>
+  </div>
+</section>
+
+<section id="http">
+  <div class="section-header"><span class="section-num red">07</span><h2>HTTP, JSON y respuestas</h2></div>
+  <div class="divider"></div>
+  <div class="card-grid">
+    <div class="card"><span class="card-icon">200</span><div class="card-title">OK</div><p>La operación salió bien. En tu app se usa para devolver la lista actualizada.</p></div>
+    <div class="card"><span class="card-icon">400</span><div class="card-title">Bad Request</div><p>Faltan datos obligatorios como título, descripción o URL.</p></div>
+    <div class="card"><span class="card-icon">404</span><div class="card-title">Not Found</div><p>El tema o enlace pedido no existe.</p></div>
+    <div class="card"><span class="card-icon">500</span><div class="card-title">Server Error</div><p>Ocurrió un error inesperado en el servidor.</p></div>
+  </div>
+  <div class="concept">
+    <h3>Request típica para crear un tema</h3>
+<pre>POST /topics
+Content-Type: application/json
+
+{
+  <span class="str">"title"</span>: <span class="str">"JavaScript puro"</span>,
+  <span class="str">"description"</span>: <span class="str">"DOM, eventos y fetch"</span>
+}</pre>
+  </div>
+</section>
+
+<section id="persistencia">
+  <div class="section-header"><span class="section-num teal">08</span><h2>Persistencia con db.json</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>Formato de datos</h3>
+<pre>{
+  <span class="str">"topics"</span>: [
+    {
+      <span class="str">"id"</span>: <span class="str">"topic-node"</span>,
+      <span class="str">"title"</span>: <span class="str">"Node.js y Express"</span>,
+      <span class="str">"description"</span>: <span class="str">"Crear servidores y rutas"</span>,
+      <span class="str">"votes"</span>: <span class="num">3</span>,
+      <span class="str">"links"</span>: [
+        { <span class="str">"id"</span>: <span class="str">"link-express"</span>, <span class="str">"title"</span>: <span class="str">"Express docs"</span>, <span class="str">"url"</span>: <span class="str">"https://expressjs.com/"</span>, <span class="str">"votes"</span>: <span class="num">2</span> }
+      ]
+    }
+  ]
+}</pre>
+  </div>
+  <div class="warnbox"><strong>Limitación:</strong><br>Guardar en JSON está bien para aprender y para el challenge, pero no es ideal para producción. Con muchas requests simultáneas o muchos datos, conviene usar una base real.</div>
+</section>
+
+<section id="defensa">
+  <div class="section-header"><span class="section-num amber">09</span><h2>Cómo defender tu proyecto en 1 minuto</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>Guion corto</h3>
+    <p>Mi proyecto resuelve el Challenge 8 creando una aplicación web donde se administran temas de aprendizaje y enlaces útiles. Implementé un servidor con Node.js y Express, usé EJS como motor de plantillas, separé el código con arquitectura MVC y agregué JavaScript puro para manejar interacciones del frontend. Los datos se guardan en un archivo JSON. Cada acción del usuario viaja por HTTP al servidor, el controlador valida la request, el modelo actualiza los datos y el frontend recibe la lista actualizada para redibujar la interfaz sin recargar toda la página.</p>
+  </div>
+  <div class="concept">
+    <h3>Frases fuertes para usar</h3>
+    <ul>
+      <li>No mezclé responsabilidades: rutas, controladores, modelo, vistas y frontend están separados.</li>
+      <li>Uso métodos HTTP según la intención: GET lee, POST crea o vota, PUT actualiza y DELETE elimina.</li>
+      <li>El orden por votos no depende del frontend; se hace en el modelo al leer/escribir datos.</li>
+      <li>El frontend no recarga toda la página: usa fetch y render dinámico.</li>
+      <li>El JSON es una persistencia simple adecuada para el alcance del challenge.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="preguntas">
+  <div class="section-header"><span class="section-num">10</span><h2>Preguntas que te pueden hacer</h2></div>
+  <div class="divider"></div>
+  <div class="tip"><strong>Tip:</strong> hacé click en cada pregunta para ver la respuesta.</div>
+  <div id="questions-container"></div>
+</section>
+
+<section id="checklist">
+  <div class="section-header"><span class="section-num red">11</span><h2>Checklist final de defensa</h2></div>
+  <div class="divider"></div>
+  <div class="checklist">
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Servidor Express funcionando</strong>app.js configura Express, EJS, JSON, static y rutas.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>CRUD completo</strong>Temas y enlaces se pueden crear, leer, editar y eliminar.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Votos funcionando</strong>Temas y enlaces suman votos y se reordenan.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>MVC claro</strong>Puedo explicar modelo, vista y controlador con archivos concretos.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Frontend con JS puro</strong>Uso DOM, eventos, fetch y render sin frameworks.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Errores entendidos</strong>Sé explicar 400, 404 y 500.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Mejoras preparadas</strong>Puedo mencionar auth, DB real, validaciones, tests y concurrencia.</div></div>
+  </div>
+</section>
+
+</main>
+<footer>Challenge 8 — The Huddle // Arquitectura clara // Defensa técnica</footer>
+<script>const challengeQuestions = [{"cat": "General", "difficulty": "easy", "q": "¿Qué problema resuelve The Huddle?", "a": "Permite organizar temas de aprendizaje, agregar enlaces útiles y votar el contenido más valioso para que aparezca ordenado por relevancia."}, {"cat": "General", "difficulty": "easy", "q": "¿Qué tecnologías usa tu proyecto?", "a": "Node.js, Express, EJS, JavaScript puro, CSS y un archivo JSON como persistencia simple."}, {"cat": "Arquitectura", "difficulty": "easy", "q": "¿Por qué decís que usa MVC?", "a": "Porque separa Modelo, Vista y Controlador: el modelo maneja db.json, el controlador procesa requests/responses y las vistas renderizan HTML con EJS."}, {"cat": "Arquitectura", "difficulty": "medium", "q": "¿Qué pasa si pongo toda la lógica en app.js?", "a": "Funcionaría en un proyecto chico, pero quedaría menos mantenible. Mezclar rutas, datos, validaciones y vistas complica explicar, testear y modificar el código."}, {"cat": "Arquitectura", "difficulty": "medium", "q": "¿Sin MVC funcionaría?", "a": "Sí, Express no obliga a usar MVC. Pero el challenge lo pide y además MVC ayuda a separar responsabilidades."}, {"cat": "Flujo", "difficulty": "medium", "q": "Explicá el flujo al crear un tema.", "a": "El usuario completa el formulario, JS evita la recarga, convierte los datos a JSON, hace POST /topics, el controlador valida, el modelo guarda en db.json y el servidor devuelve topics actualizados. El frontend renderiza otra vez."}, {"cat": "Flujo", "difficulty": "medium", "q": "Explicá el flujo al votar.", "a": "El usuario toca votar, JS hace POST /topics/:id/vote o POST /topics/:id/links/:linkId/vote, el modelo suma 1, ordena por votos, guarda y devuelve la lista actualizada."}, {"cat": "CRUD", "difficulty": "easy", "q": "¿Qué significa CRUD?", "a": "Create, Read, Update y Delete: crear, leer, actualizar y eliminar datos."}, {"cat": "CRUD", "difficulty": "medium", "q": "¿Qué métodos HTTP usás para CRUD?", "a": "GET para leer, POST para crear o ejecutar votos, PUT para actualizar y DELETE para eliminar."}, {"cat": "CRUD", "difficulty": "hard", "q": "¿Podrías usar PATCH en vez de PUT?", "a": "Sí, especialmente si actualizás solo algunos campos. En este proyecto PUT está bien porque reemplaza los datos principales del tema o enlace."}, {"cat": "HTTP", "difficulty": "medium", "q": "¿Por qué votar usa POST y no GET?", "a": "Porque votar modifica el estado del servidor. GET debería ser seguro y usarse para consultar, no para cambiar votos."}, {"cat": "HTTP", "difficulty": "medium", "q": "¿Qué pasa si mando un tema sin title?", "a": "El controlador valida los datos y responde 400, porque es un error del cliente: faltan campos obligatorios."}, {"cat": "Persistencia", "difficulty": "medium", "q": "¿Dónde se guardan los datos?", "a": "En data/db.json. El modelo lo lee con fs.promises.readFile y lo escribe con fs.promises.writeFile."}, {"cat": "Persistencia", "difficulty": "hard", "q": "¿Esto es una base de datos real?", "a": "No. Es persistencia simple en archivo JSON. Sirve para el challenge, pero en producción convendría una base como PostgreSQL, MySQL o MongoDB."}, {"cat": "Vistas", "difficulty": "medium", "q": "¿Para qué sirve EJS?", "a": "Para generar HTML desde el servidor usando datos. En tu caso renderiza la página inicial y entrega los temas iniciales al frontend."}, {"cat": "Frontend", "difficulty": "medium", "q": "¿Qué significa actualizar sin recargar?", "a": "La página no hace refresh completo. El frontend recibe JSON con fetch, cambia el array topics y redibuja el DOM con render()."}, {"cat": "Frontend", "difficulty": "hard", "q": "¿Sin devolver todos los topics funcionaría?", "a": "Sí. Podrías devolver solo el recurso creado o modificado y actualizar una parte del DOM. Pero devolver toda la lista simplifica mantener orden por votos."}, {"cat": "Seguridad", "difficulty": "medium", "q": "¿Qué mejora de seguridad tiene tu frontend?", "a": "Usa escapeHtml para evitar que texto ingresado por usuarios se meta como HTML ejecutable al renderizar dinámicamente."}, {"cat": "Mejoras", "difficulty": "medium", "q": "¿Qué mejorarías si tuvieras más tiempo?", "a": "Validaría URLs en backend, agregaría autenticación, confirmación antes de eliminar, tests, una base real, status 201 al crear y mejor manejo de concurrencia."}, {"cat": "Mejoras", "difficulty": "hard", "q": "¿Qué problema puede tener guardar en db.json?", "a": "Si llegan muchas requests al mismo tiempo puede haber condiciones de carrera: dos escrituras podrían pisarse. Una base real maneja mejor concurrencia, transacciones e índices."}, {"cat": "Defensa", "difficulty": "hard", "q": "¿Podrías hacerlo solo con formularios HTML tradicionales?", "a": "Sí para crear/editar/eliminar usando POST y recargas, pero no cumpliría tan bien la parte de actualización dinámica con JavaScript puro sin recargar."}, {"cat": "Defensa", "difficulty": "hard", "q": "¿Por qué no usaste React o Vue?", "a": "Porque el challenge pide JavaScript puro. Usar JS vanilla demuestra manejo de DOM, eventos y fetch sin depender de frameworks."}];
+
+function renderQuestions(list, containerId){
+  const c = document.getElementById(containerId);
+  const by = {};
+  list.forEach((q,i) => { if(!by[q.cat]) by[q.cat] = []; by[q.cat].push({...q, idx:i}); });
+  let html = '';
+  let n = 1;
+  for (const [cat, qs] of Object.entries(by)) {
+    html += `<div class="q-category">${cat}</div>`;
+    qs.forEach(q => {
+      const label = q.difficulty === 'easy' ? 'fácil' : q.difficulty === 'medium' ? 'medio' : 'difícil';
+      html += `<div class="q-item" onclick="toggleQ(this)"><div class="q-num">${String(n).padStart(2,'0')}</div><div style="flex:1"><div class="q-text">${q.q}</div><div class="q-answer">${q.a}</div></div><div class="q-difficulty ${q.difficulty}">${label}</div></div>`;
+      n++;
+    });
+  }
+  c.innerHTML = html;
+}
+
+renderQuestions(challengeQuestions, 'questions-container');
+
+function toggleQ(el){ el.classList.toggle('open'); }
+function toggleCheck(el){ el.classList.toggle('checked'); el.textContent = el.classList.contains('checked') ? '✓' : ''; }
+const navLinks = document.querySelectorAll('nav a');
+const sections = document.querySelectorAll('section');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 130) current = s.id; });
+  navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+});
+</script>
+</body>
+</html>

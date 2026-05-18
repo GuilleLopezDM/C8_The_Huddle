@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!-- Declara que el documento esta en espanol. -->
+<html lang="es">
+  <!-- Contiene metadatos, estilos y scripts que no se muestran directamente. -->
+  <head>
+    <!-- Define la codificacion para que el navegador lea correctamente el texto. -->
+    <meta charset="UTF-8">
+    <!-- Hace que la pagina se adapte al ancho del dispositivo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Usa el titulo enviado desde el controlador. -->
+    <title><%= title %></title>
+    <!-- Carga la hoja de estilos principal desde public/css. -->
+    <link rel="stylesheet" href="/css/styles.css">
+    <!-- Abre un script pequeno para pasar datos del servidor al navegador. -->
+    <script>
+      // Guarda los temas iniciales en una variable global para public/js/app.js.
+      window.initialTopics = <%- JSON.stringify(topics) %>;
+    </script>
+    <!-- Carga el JavaScript del frontend y defer espera a que el HTML este listo. -->
+    <script src="/js/app.js" defer></script>
+  </head>
+  <!-- Contiene todo lo visible de la pagina. -->
+  <body>
+    <!-- Encabezado superior con marca y descripcion corta. -->
+    <header class="site-header">
+      <!-- Agrupa etiqueta y titulo principal. -->
+      <div>
+        <!-- Etiqueta visual del challenge. -->
+        <p class="eyebrow">Challenge 8</p>
+        <!-- Titulo principal de la aplicacion. -->
+        <h1>Learn It, Love It</h1>
+      </div>
+      <!-- Descripcion breve del comportamiento de la app. -->
+      <p>Temas de aprendizaje ordenados por votos.</p>
+    </header>
+
+    <!-- Layout principal con formulario a la izquierda y contenido a la derecha. -->
+    <main class="layout">
+      <!-- Panel para crear un tema nuevo. -->
+      <section class="panel" aria-labelledby="new-topic-title">
+        <!-- Titulo accesible del panel. -->
+        <h2 id="new-topic-title">Nuevo tema</h2>
+        <!-- Formulario que el JS escucha para crear temas. -->
+        <form id="topic-form" class="form">
+          <!-- Grupo del input de titulo. -->
+          <label>
+            <!-- Texto visible del campo titulo. -->
+            Titulo
+            <!-- Campo obligatorio para el titulo del tema. -->
+            <input name="title" type="text" placeholder="Como programar como un ninja" required>
+          </label>
+          <!-- Grupo del textarea de descripcion. -->
+          <label>
+            <!-- Texto visible del campo descripcion. -->
+            Descripcion
+            <!-- Campo obligatorio para explicar el tema. -->
+            <textarea name="description" rows="4" placeholder="Explica brevemente que se aprendera." required></textarea>
+          </label>
+          <!-- Boton que envia el formulario. -->
+          <button type="submit">Agregar tema</button>
+        </form>
+        <!-- Area donde JS muestra mensajes de exito o error. -->
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- Seccion principal donde aparecen los temas. -->
+      <section class="content" aria-labelledby="topics-title">
+        <!-- Encabezado de la lista con titulo y contador. -->
+        <div class="section-heading">
+          <!-- Titulo accesible de la seccion. -->
+          <h2 id="topics-title">Temas</h2>
+          <!-- Contador que public/js/app.js actualiza dinamicamente. -->
+          <span id="topic-count"></span>
+        </div>
+        <!-- Contenedor que el frontend reemplaza cuando renderiza. -->
+        <div id="topics-list" class="topics-list">
+          <%# Recorre los temas iniciales para mostrar contenido antes del primer render de JS. %>
+          <% topics.forEach((topic) => { %>
+            <!-- Tarjeta simple renderizada por EJS para cada tema inicial. -->
+            <article class="topic-card">
+              <!-- Agrupa titulo y descripcion del tema. -->
+              <div>
+                <!-- Imprime el titulo escapado por EJS. -->
+                <h3><%= topic.title %></h3>
+                <!-- Imprime la descripcion escapada por EJS. -->
+                <p><%= topic.description %></p>
+              </div>
+              <!-- Muestra los votos iniciales del tema. -->
+              <span><%= topic.votes %> votos</span>
+            </article>
+          <%# Cierra el recorrido de temas iniciales. %>
+          <% }) %>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

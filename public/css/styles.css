@@ -1,0 +1,350 @@
+/* Define variables globales y el esquema claro del sitio. */
+:root {
+  /* Indica al navegador que la interfaz esta pensada para modo claro. */
+  color-scheme: light;
+  /* Color de fondo general de la pagina. */
+  --bg: #f7f7f2;
+  /* Color de superficies como paneles y tarjetas. */
+  --surface: #ffffff;
+  /* Color principal del texto. */
+  --text: #202124;
+  /* Color secundario para texto menos importante. */
+  --muted: #666b72;
+  /* Color de bordes y lineas divisorias. */
+  --line: #deded4;
+  /* Color principal de acciones. */
+  --accent: #276749;
+  /* Color de acciones al pasar el mouse. */
+  --accent-dark: #1f513a;
+  /* Color para acciones peligrosas como eliminar. */
+  --danger: #b42318;
+}
+
+/* Aplica box-sizing a todos los elementos para medir tamanos de forma predecible. */
+* {
+  /* Incluye padding y border dentro del ancho y alto declarados. */
+  box-sizing: border-box;
+}
+
+/* Estilos base del cuerpo del documento. */
+body {
+  /* Elimina el margen por defecto del navegador. */
+  margin: 0;
+  /* Usa el color de fondo definido en variables. */
+  background: var(--bg);
+  /* Usa el color principal del texto. */
+  color: var(--text);
+  /* Define una fuente simple y disponible en la mayoria de sistemas. */
+  font-family: Arial, Helvetica, sans-serif;
+  /* Mejora la separacion vertical entre lineas. */
+  line-height: 1.5;
+}
+
+/* Unifica la tipografia de controles de formulario. */
+button,
+input,
+textarea {
+  /* Hereda la fuente del body para que todo se vea consistente. */
+  font: inherit;
+}
+
+/* Estilos base para todos los botones. */
+button {
+  /* Quita el borde nativo del boton. */
+  border: 0;
+  /* Redondea levemente las esquinas. */
+  border-radius: 6px;
+  /* Usa el color principal de accion. */
+  background: var(--accent);
+  /* Pone el texto del boton en blanco. */
+  color: #ffffff;
+  /* Muestra cursor de mano al pasar por encima. */
+  cursor: pointer;
+  /* Da espacio interno al boton. */
+  padding: 0.65rem 0.85rem;
+}
+
+/* Estado visual del boton al pasar el mouse. */
+button:hover {
+  /* Oscurece el boton para mostrar interaccion. */
+  background: var(--accent-dark);
+}
+
+/* Variante de boton para acciones destructivas. */
+button.danger {
+  /* Usa el color de peligro definido en variables. */
+  background: var(--danger);
+}
+
+/* Estilos para enlaces. */
+a {
+  /* Usa el acento oscuro para que el link se destaque. */
+  color: var(--accent-dark);
+  /* Refuerza visualmente el enlace. */
+  font-weight: 700;
+}
+
+/* Encabezado superior del sitio. */
+.site-header {
+  /* Ordena el contenido en fila. */
+  display: flex;
+  /* Alinea los elementos hacia la parte inferior. */
+  align-items: end;
+  /* Separa titulo y descripcion hacia los extremos. */
+  justify-content: space-between;
+  /* Agrega espacio entre elementos cuando se acerquen. */
+  gap: 1rem;
+  /* Define padding responsive para escritorio y mobile. */
+  padding: 2rem clamp(1rem, 4vw, 4rem);
+  /* Da contraste al encabezado. */
+  background: #173f35;
+  /* Usa texto blanco dentro del header. */
+  color: #ffffff;
+}
+
+/* Quita margenes por defecto dentro del header. */
+.site-header h1,
+.site-header p {
+  /* Evita espacios inesperados en titulo y parrafo. */
+  margin: 0;
+}
+
+/* Texto pequeno que etiqueta el challenge. */
+.eyebrow {
+  /* Usa un verde claro para diferenciarlo. */
+  color: #b7e4c7;
+  /* Reduce el tamano para que funcione como etiqueta. */
+  font-size: 0.8rem;
+  /* Lo vuelve mas fuerte visualmente. */
+  font-weight: 700;
+  /* Separa letras para estilo de etiqueta. */
+  letter-spacing: 0.08em;
+  /* Convierte el texto a mayusculas. */
+  text-transform: uppercase;
+}
+
+/* Contenedor principal de panel lateral y contenido. */
+.layout {
+  /* Usa grilla para crear dos columnas. */
+  display: grid;
+  /* Define una columna lateral flexible y otra para el contenido. */
+  grid-template-columns: minmax(260px, 360px) 1fr;
+  /* Separa las columnas. */
+  gap: 1.5rem;
+  /* Agrega padding responsive alrededor del layout. */
+  padding: 1.5rem clamp(1rem, 4vw, 4rem);
+}
+
+/* Estilo compartido entre panel y tarjetas de temas. */
+.panel,
+.topic-card {
+  /* Usa fondo blanco para destacar sobre el fondo general. */
+  background: var(--surface);
+  /* Dibuja un borde suave. */
+  border: 1px solid var(--line);
+  /* Redondea esquinas sin exagerar. */
+  border-radius: 8px;
+  /* Da aire interno al contenido. */
+  padding: 1rem;
+}
+
+/* Ajustes del panel de creacion. */
+.panel {
+  /* Hace que el panel no se estire verticalmente. */
+  align-self: start;
+  /* Permite que el panel quede visible al scrollear en desktop. */
+  position: sticky;
+  /* Define la distancia desde arriba cuando queda fijo. */
+  top: 1rem;
+}
+
+/* Layout base para formularios. */
+.form {
+  /* Organiza los campos en columna. */
+  display: grid;
+  /* Separa cada campo del formulario. */
+  gap: 0.75rem;
+}
+
+/* Estilo de etiquetas dentro de formularios. */
+.form label {
+  /* Hace que el texto y el input queden apilados. */
+  display: grid;
+  /* Separa label e input. */
+  gap: 0.35rem;
+  /* Resalta el texto de la etiqueta. */
+  font-weight: 700;
+}
+
+/* Estilo compartido para inputs y textareas. */
+.form input,
+.form textarea {
+  /* Ocupa todo el ancho disponible. */
+  width: 100%;
+  /* Agrega borde suave. */
+  border: 1px solid var(--line);
+  /* Redondea levemente los campos. */
+  border-radius: 6px;
+  /* Da espacio interno para escribir comodo. */
+  padding: 0.65rem;
+}
+
+/* Texto de mensajes y texto atenuado. */
+.message,
+.muted {
+  /* Usa el color secundario. */
+  color: var(--muted);
+}
+
+/* Grupos horizontales reutilizables. */
+.section-heading,
+.item-header,
+.actions,
+.link-item {
+  /* Distribuye elementos en fila. */
+  display: flex;
+  /* Centra verticalmente los elementos. */
+  align-items: center;
+  /* Empuja elementos a extremos opuestos. */
+  justify-content: space-between;
+  /* Mantiene separacion entre elementos. */
+  gap: 1rem;
+}
+
+/* Lista donde se muestran las tarjetas de temas. */
+.topics-list {
+  /* Apila tarjetas usando grilla. */
+  display: grid;
+  /* Separa una tarjeta de otra. */
+  gap: 1rem;
+}
+
+/* Layout interno de cada tarjeta de tema. */
+.topic-card {
+  /* Apila bloques internos. */
+  display: grid;
+  /* Separa secciones de la tarjeta. */
+  gap: 1rem;
+}
+
+/* Quita margenes por defecto en textos dentro de tarjetas. */
+.topic-card h3,
+.topic-card h4,
+.topic-card p {
+  /* Evita espacios extra no controlados. */
+  margin: 0;
+}
+
+/* Botones de votos. */
+.vote-button {
+  /* Les da un ancho minimo estable. */
+  min-width: 4.5rem;
+  /* Usa azul para diferenciar votar de crear o guardar. */
+  background: #1d4ed8;
+}
+
+/* Bloque que contiene enlaces de un tema. */
+.links {
+  /* Apila titulo, enlaces y mensajes. */
+  display: grid;
+  /* Separa cada elemento interno. */
+  gap: 0.75rem;
+  /* Dibuja una separacion superior dentro de la tarjeta. */
+  border-top: 1px solid var(--line);
+  /* Separa el contenido del borde superior. */
+  padding-top: 1rem;
+}
+
+/* Tarjeta pequena para cada enlace. */
+.link-item {
+  /* Dibuja borde alrededor del enlace. */
+  border: 1px solid var(--line);
+  /* Redondea el contenedor del enlace. */
+  border-radius: 6px;
+  /* Da espacio interno. */
+  padding: 0.75rem;
+}
+
+/* Primer bloque interno del enlace, donde vive texto y URL. */
+.link-item div:first-child {
+  /* Permite que el texto largo se pueda achicar dentro del flex. */
+  min-width: 0;
+}
+
+/* URL pequena dentro de cada enlace. */
+.link-item small {
+  /* Hace que la URL quede debajo del titulo. */
+  display: block;
+  /* Usa color secundario. */
+  color: var(--muted);
+  /* Permite cortar URLs largas para que no rompan el layout. */
+  overflow-wrap: anywhere;
+}
+
+/* Formularios de edicion que aparecen dentro de tarjetas. */
+.inline-form {
+  /* Usa fondo suave para distinguir modo edicion. */
+  background: #f1f5f9;
+  /* Redondea el bloque del formulario. */
+  border-radius: 6px;
+  /* Da espacio interno. */
+  padding: 0.75rem;
+}
+
+/* Formulario para agregar enlaces. */
+.link-form {
+  /* Coloca titulo, URL y boton en una fila en desktop. */
+  grid-template-columns: 1fr 1fr auto;
+}
+
+/* Estados vacios o pagina no encontrada. */
+.empty-state,
+.empty-page {
+  /* Usa superficie blanca. */
+  background: var(--surface);
+  /* Agrega borde consistente. */
+  border: 1px solid var(--line);
+  /* Redondea el contenedor. */
+  border-radius: 8px;
+  /* Da espacio interno. */
+  padding: 1rem;
+}
+
+/* Ajustes responsive para pantallas medianas y chicas. */
+@media (max-width: 820px) {
+  /* Cambia grupos horizontales a grilla para evitar apretar contenido. */
+  .site-header,
+  .layout,
+  .item-header,
+  .link-item,
+  .section-heading {
+    /* Apila elementos verticalmente. */
+    display: grid;
+  }
+
+  /* Layout principal en una sola columna. */
+  .layout {
+    /* El panel y el contenido ocupan todo el ancho. */
+    grid-template-columns: 1fr;
+  }
+
+  /* Panel deja de ser sticky en pantallas chicas. */
+  .panel {
+    /* Evita comportamiento fijo incomodo en mobile. */
+    position: static;
+  }
+
+  /* Formulario de enlaces en una columna. */
+  .link-form {
+    /* Cada input y boton ocupa su propia fila. */
+    grid-template-columns: 1fr;
+  }
+
+  /* Acciones se acomodan en varias lineas si no entran. */
+  .actions {
+    /* Permite saltar de linea. */
+    flex-wrap: wrap;
+    /* Alinea botones al inicio. */
+    justify-content: start;
+  }
+}

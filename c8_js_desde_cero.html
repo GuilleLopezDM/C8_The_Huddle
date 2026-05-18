@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Challenge 8 — JavaScript desde cero</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3d;
+    --accent: #7c6af7;
+    --accent2: #3ecfb0;
+    --accent3: #f76a6a;
+    --accent4: #f7a94a;
+    --blue: #82aaff;
+    --text: #e8e8f0;
+    --muted: #9797bd;
+    --mono: 'Space Mono', Consolas, monospace;
+    --sans: 'Syne', system-ui, sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--bg); color:var(--text); font-family:var(--sans); line-height:1.7; }
+  .hero { padding:82px 40px 58px; border-bottom:1px solid var(--border); position:relative; overflow:hidden; }
+  .hero::before { content:''; position:absolute; top:-120px; left:-120px; width:540px; height:540px; background:radial-gradient(circle, rgba(124,106,247,.18) 0%, transparent 70%); pointer-events:none; }
+  .hero::after { content:''; position:absolute; bottom:-90px; right:-90px; width:460px; height:460px; background:radial-gradient(circle, rgba(62,207,176,.13) 0%, transparent 70%); pointer-events:none; }
+  .hero-label { position:relative; font-family:var(--mono); font-size:11px; color:var(--accent); letter-spacing:.15em; text-transform:uppercase; margin-bottom:16px; }
+  .hero h1 { position:relative; font-size:clamp(34px, 5.4vw, 68px); line-height:1.05; font-weight:800; letter-spacing:-.025em; margin-bottom:20px; max-width:1050px; }
+  .hero h1 span { color:var(--accent); }
+  .hero-sub { position:relative; color:var(--muted); max-width:860px; font-family:var(--mono); font-size:13px; }
+  .badges { position:relative; display:flex; gap:10px; margin-top:28px; flex-wrap:wrap; }
+  .badge { font-family:var(--mono); font-size:11px; padding:5px 12px; border-radius:4px; border:1px solid; }
+  .badge-purple { color:var(--accent); border-color:var(--accent); background:rgba(124,106,247,.08); }
+  .badge-teal { color:var(--accent2); border-color:var(--accent2); background:rgba(62,207,176,.08); }
+  .badge-red { color:var(--accent3); border-color:var(--accent3); background:rgba(247,106,106,.08); }
+  .badge-amber { color:var(--accent4); border-color:var(--accent4); background:rgba(247,169,74,.08); }
+  nav { position:sticky; top:0; z-index:100; background:rgba(10,10,15,.95); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:0 40px; display:flex; overflow-x:auto; }
+  nav a { font-family:var(--mono); font-size:12px; color:var(--muted); text-decoration:none; padding:16px 18px; border-bottom:2px solid transparent; white-space:nowrap; transition:.2s; }
+  nav a:hover { color:var(--text); }
+  nav a.active { color:var(--accent); border-bottom-color:var(--accent); }
+  main { max-width:1120px; margin:0 auto; padding:58px 40px; }
+  section { margin-bottom:78px; }
+  .section-header { display:flex; align-items:center; gap:16px; margin-bottom:32px; }
+  .section-num { font-family:var(--mono); font-size:11px; color:var(--accent); background:rgba(124,106,247,.1); border:1px solid rgba(124,106,247,.3); padding:4px 10px; border-radius:4px; letter-spacing:.1em; }
+  .section-num.teal { color:var(--accent2); background:rgba(62,207,176,.1); border-color:rgba(62,207,176,.3); }
+  .section-num.red { color:var(--accent3); background:rgba(247,106,106,.1); border-color:rgba(247,106,106,.3); }
+  .section-num.amber { color:var(--accent4); background:rgba(247,169,74,.1); border-color:rgba(247,169,74,.3); }
+  h2 { font-size:28px; font-weight:700; letter-spacing:-.01em; }
+  .divider { height:1px; background:linear-gradient(90deg, var(--accent) 0%, transparent 100%); margin-bottom:34px; opacity:.33; }
+  .card-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:24px; transition:.2s; }
+  .card:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .card-icon { font-size:24px; margin-bottom:12px; display:block; }
+  .card-title { font-size:15px; font-weight:700; margin-bottom:12px; }
+  .card p, .card li { font-size:13px; color:var(--muted); line-height:1.75; font-family:var(--mono); }
+  .concept { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:28px 32px; margin-bottom:20px; }
+  .concept h3 { font-size:18px; font-weight:700; margin-bottom:12px; color:var(--text); }
+  .concept p { font-size:14px; color:var(--muted); margin-bottom:14px; line-height:1.8; font-family:var(--mono); }
+  .concept ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .concept li { font-size:13px; font-family:var(--mono); color:var(--muted); padding-left:22px; position:relative; }
+  .concept li::before { content:'→'; position:absolute; left:0; color:var(--accent); }
+  .tip { background:rgba(124,106,247,.07); border:1px solid rgba(124,106,247,.25); border-radius:8px; padding:16px 20px; font-size:13px; font-family:var(--mono); color:var(--muted); margin:20px 0; }
+  .tip strong { color:var(--accent); }
+  .warnbox { background:rgba(247,169,74,.07); border:1px solid rgba(247,169,74,.25); border-radius:8px; padding:16px 20px; font-size:13px; font-family:var(--mono); color:var(--muted); margin:20px 0; }
+  .warnbox strong { color:var(--accent4); }
+  pre { background:#0d0d14; border:1px solid var(--border); border-radius:8px; padding:20px 24px; overflow-x:auto; margin:16px 0; font-family:var(--mono); font-size:12px; line-height:1.7; color:var(--text); }
+  code { font-family:var(--mono); color:var(--accent2); }
+  .str { color:#c3e88d; } .cm { color:#6b7890; font-style:italic; } .num { color:#f78c6c; } .key { color:#82aaff; } .bad { color:#f76a6a; } .good { color:#3ecfb0; } .warn { color:#f7a94a; }
+  .flow { display:flex; flex-direction:column; gap:0; max-width:900px; margin:0 auto; }
+  .flow-node { display:flex; align-items:flex-start; gap:20px; }
+  .flow-line { display:flex; flex-direction:column; align-items:center; padding-top:5px; }
+  .dot { width:14px; height:14px; border-radius:50%; flex-shrink:0; border:2px solid var(--accent); background:rgba(124,106,247,.2); }
+  .connector { width:2px; flex:1; min-height:32px; background:var(--border); }
+  .flow-content { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px 20px; margin-bottom:8px; flex:1; }
+  .flow-content h4 { font-size:14px; font-weight:700; margin-bottom:6px; color:var(--text); }
+  .flow-content p { font-size:12px; color:var(--muted); font-family:var(--mono); }
+  .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:10px; }
+  table { width:100%; border-collapse:collapse; min-width:720px; }
+  th { font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); text-align:left; padding:12px 16px; border-bottom:1px solid var(--border); background:#0d0d14; }
+  td { padding:13px 16px; border-bottom:1px solid rgba(42,42,61,.55); font-size:13px; font-family:var(--mono); vertical-align:top; color:var(--muted); }
+  tr:hover td { background:rgba(255,255,255,.02); }
+  .td-strong { color:var(--text); font-weight:700; }
+  .q-category { font-family:var(--mono); font-size:11px; color:var(--accent); letter-spacing:.1em; text-transform:uppercase; padding:24px 0 10px; border-bottom:1px solid var(--border); margin-bottom:4px; }
+  .q-item { display:flex; gap:16px; border-bottom:1px solid var(--border); cursor:pointer; border-radius:6px; padding:14px 16px; transition:.15s; }
+  .q-item:hover { background:var(--surface); }
+  .q-num { font-family:var(--mono); font-size:11px; color:var(--accent); min-width:32px; padding-top:2px; }
+  .q-text { font-size:14px; color:var(--text); flex:1; }
+  .q-answer { display:none; font-size:13px; color:var(--muted); font-family:var(--mono); line-height:1.75; margin-top:10px; padding:14px 16px; background:var(--surface2); border-left:2px solid var(--accent); border-radius:0 6px 6px 0; }
+  .q-item.open .q-answer { display:block; }
+  .q-difficulty { font-family:var(--mono); font-size:10px; padding:3px 8px; border-radius:3px; height:fit-content; margin-top:3px; white-space:nowrap; }
+  .easy { background:rgba(62,207,176,.12); color:var(--accent2); } .medium { background:rgba(247,169,74,.12); color:var(--accent4); } .hard { background:rgba(247,106,106,.12); color:var(--accent3); }
+  .checklist { display:flex; flex-direction:column; gap:10px; }
+  .check-item { display:flex; gap:14px; align-items:flex-start; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px 18px; }
+  .check-box { width:18px; height:18px; border:2px solid var(--accent); border-radius:4px; flex-shrink:0; margin-top:2px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:12px; transition:.15s; }
+  .check-box.checked { background:var(--accent); color:white; }
+  .check-label { font-size:13px; font-family:var(--mono); color:var(--muted); }
+  .check-label strong { color:var(--text); display:block; margin-bottom:2px; }
+  .mini-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; }
+  footer { text-align:center; padding:40px; color:var(--muted); font-family:var(--mono); font-size:12px; border-top:1px solid var(--border); }
+  @media (max-width: 720px) { .hero, main, nav { padding-left:20px; padding-right:20px; } .concept { padding:22px; } .q-item { align-items:flex-start; } }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-label">// Challenge_8 — JavaScript puro para empezar desde cero</div>
+  <h1>JavaScript para C8<br><span>DOM, eventos, fetch y render</span></h1>
+  <p class="hero-sub">Guía práctica para entender lo mínimo y lo importante de JavaScript que necesitás para defender y modificar The Huddle aunque sea tu primera vez usándolo.</p>
+  <div class="badges"><span class="badge badge-purple">DOM</span><span class="badge badge-teal">eventos</span><span class="badge badge-red">fetch</span><span class="badge badge-amber">render dinámico</span></div>
+</div>
+<nav><a href="#inicio" class="active">Inicio</a><a href="#c8-aplicado" class="">C8 aplicado</a><a href="#variables" class="">Variables</a><a href="#dom" class="">DOM</a><a href="#eventos" class="">Eventos</a><a href="#fetch" class="">Fetch</a><a href="#render" class="">Render</a><a href="#seguridad" class="">Seguridad</a><a href="#cheatsheet" class="">Cheatsheet</a><a href="#preguntas" class="">Preguntas</a><a href="#checklist" class="">Checklist</a></nav>
+<main>
+
+<section id="inicio">
+  <div class="section-header"><span class="section-num">01</span><h2>JavaScript en C8: qué rol cumple</h2></div>
+  <div class="divider"></div>
+  <div class="card-grid">
+    <div class="card"><span class="card-icon">🧠</span><div class="card-title">Lenguaje del navegador</div><p>En C8, JavaScript corre en el cliente desde <code>public/js/app.js</code>. Hace que los botones, formularios y listas reaccionen sin recargar toda la página.</p></div>
+    <div class="card"><span class="card-icon">📡</span><div class="card-title">Puente con Express</div><p>Cuando creás, editás, borrás o votás, JS usa <code>fetch()</code> para enviar una request HTTP al servidor Express.</p></div>
+    <div class="card"><span class="card-icon">🧱</span><div class="card-title">Manipula el DOM</div><p>JS toma los datos recibidos del servidor y reconstruye el HTML visible usando funciones como <code>render()</code>, <code>renderTopic()</code> y <code>renderLink()</code>.</p></div>
+    <div class="card"><span class="card-icon">🛡️</span><div class="card-title">Cuida la interfaz</div><p>También muestra errores, evita recargas, limpia formularios y escapa HTML para no insertar contenido peligroso en pantalla.</p></div>
+  </div>
+  <div class="tip"><strong>Idea central:</strong><br>Node.js y Express trabajan en el servidor. <code>public/js/app.js</code> trabaja en el navegador. Ambos usan JavaScript, pero viven en lugares distintos.</div>
+</section>
+
+
+<section id="c8-aplicado">
+  <div class="section-header"><span class="section-num teal">02</span><h2>JavaScript aplicado directamente a tu Challenge 8</h2></div>
+  <div class="divider"></div>
+
+  <div class="concept">
+    <h3>Qué parte de tu C8 usa JavaScript del navegador</h3>
+    <p>En tu proyecto hay JavaScript en dos lugares: en el servidor con Node.js/Express y en el navegador con <code>public/js/app.js</code>. Esta sección se centra en el JS del navegador, que es el que hace interactiva la página.</p>
+    <ul>
+      <li><strong><code>views/index.ejs</code>:</strong> arma la página inicial y le pasa al navegador los temas iniciales usando <code>window.initialTopics</code>.</li>
+      <li><strong><code>public/js/app.js</code>:</strong> toma esos datos, escucha eventos, manda requests con <code>fetch</code> y redibuja la lista.</li>
+      <li><strong><code>src/routes/topicRoutes.js</code>:</strong> define las rutas que el frontend llama cuando creás, editás, borrás o votás.</li>
+      <li><strong><code>src/controllers/topicController.js</code>:</strong> valida la request y responde JSON.</li>
+      <li><strong><code>src/models/topicModel.js</code>:</strong> modifica <code>data/db.json</code>, suma votos y ordena por votos.</li>
+    </ul>
+  </div>
+
+  <div class="flow">
+    <div class="flow-node"><div class="flow-line"><div class="dot"></div><div class="connector"></div></div><div class="flow-content"><h4>1. EJS entrega la primera pantalla</h4><p>Cuando entrás a <code>/</code>, Express renderiza <code>index.ejs</code>. La página ya muestra temas y también carga <code>/js/app.js</code> con <code>defer</code>.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="dot" style="border-color:#3ecfb0;background:rgba(62,207,176,.2)"></div><div class="connector"></div></div><div class="flow-content"><h4>2. JS guarda el estado local</h4><p><code>let topics = window.initialTopics || []</code> crea una copia en memoria para que el frontend sepa qué tiene que dibujar.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="dot" style="border-color:#f7a94a;background:rgba(247,169,74,.2)"></div><div class="connector"></div></div><div class="flow-content"><h4>3. El usuario hace una acción</h4><p>Puede enviar el formulario de tema, votar, editar, eliminar o agregar enlaces.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="dot" style="border-color:#82aaff;background:rgba(130,170,255,.2)"></div><div class="connector"></div></div><div class="flow-content"><h4>4. JS llama al backend</h4><p>La función <code>request()</code> usa <code>fetch()</code> con el método correcto: <code>POST</code>, <code>PUT</code> o <code>DELETE</code>.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="dot" style="border-color:#f76a6a;background:rgba(247,106,106,.2)"></div><div class="connector"></div></div><div class="flow-content"><h4>5. Express actualiza los datos</h4><p>Ruta → controlador → modelo → <code>db.json</code>. El backend devuelve <code>{ topics: [...] }</code> ya actualizado.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="dot" style="border-color:#7c6af7;background:rgba(124,106,247,.2)"></div></div><div class="flow-content"><h4>6. JS redibuja la interfaz</h4><p><code>topics = data.topics</code> reemplaza el estado local y <code>render()</code> actualiza el DOM sin recargar la página.</p></div></div>
+  </div>
+
+  <div class="concept">
+    <h3>Mapa rápido: acción del usuario → código JS → endpoint</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Acción en pantalla</th><th>JS detecta</th><th>Request que manda</th><th>Qué cambia</th></tr></thead>
+        <tbody>
+          <tr><td class="td-strong">Crear tema</td><td><code>topicForm submit</code></td><td><code>POST /topics</code></td><td>Agrega un tema con votos en 0.</td></tr>
+          <tr><td class="td-strong">Editar tema</td><td><code>data-action="update-topic"</code></td><td><code>PUT /topics/:topicId</code></td><td>Cambia título y descripción.</td></tr>
+          <tr><td class="td-strong">Eliminar tema</td><td><code>data-action="delete-topic"</code></td><td><code>DELETE /topics/:topicId</code></td><td>Borra el tema y sus enlaces.</td></tr>
+          <tr><td class="td-strong">Votar tema</td><td><code>data-action="vote-topic"</code></td><td><code>POST /topics/:topicId/vote</code></td><td>Suma 1 voto y puede cambiar el orden.</td></tr>
+          <tr><td class="td-strong">Crear enlace</td><td><code>data-action="create-link"</code></td><td><code>POST /topics/:topicId/links</code></td><td>Agrega un link dentro de un tema.</td></tr>
+          <tr><td class="td-strong">Editar enlace</td><td><code>data-action="update-link"</code></td><td><code>PUT /topics/:topicId/links/:linkId</code></td><td>Cambia título o URL.</td></tr>
+          <tr><td class="td-strong">Eliminar enlace</td><td><code>data-action="delete-link"</code></td><td><code>DELETE /topics/:topicId/links/:linkId</code></td><td>Borra solo ese enlace.</td></tr>
+          <tr><td class="td-strong">Votar enlace</td><td><code>data-action="vote-link"</code></td><td><code>POST /topics/:topicId/links/:linkId/vote</code></td><td>Suma 1 voto al link y puede reordenarlo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="concept">
+    <h3>Por qué tu frontend usa <code>data-action</code> y <code>data-topic-id</code></h3>
+    <p>Tu HTML generado por JS incluye atributos especiales como <code>data-action="vote-topic"</code> y <code>data-topic-id="..."</code>. No son mágicos: son marcas que vos ponés en el HTML para que JavaScript sepa qué botón fue tocado y a qué tema o enlace pertenece.</p>
+<pre><span class="key">const</span> topicCard = button.closest(<span class="str">'[data-topic-id]'</span>);
+<span class="key">const</span> topicId = topicCard?.dataset.topicId;
+<span class="key">const</span> action = button.dataset.action;
+
+<span class="key">if</span> (action === <span class="str">'vote-topic'</span>) {
+  await request(<span class="str">`/topics/${topicId}/vote`</span>, { method: <span class="str">'POST'</span> });
+}</pre>
+    <p>Esto te permite tener un solo listener para muchos botones. Por eso tu código no necesita crear un <code>addEventListener</code> separado para cada botón nuevo.</p>
+  </div>
+
+  <div class="concept">
+    <h3>La idea más importante para defender</h3>
+    <p>Tu JavaScript no guarda los datos de forma definitiva. Solo tiene una copia temporal en <code>topics</code>. La persistencia real está en el backend, en <code>data/db.json</code>. Por eso, después de cada acción, el frontend espera la respuesta del servidor y recién ahí redibuja.</p>
+    <div class="tip"><strong>Frase para defensa:</strong><br>“El frontend no decide el estado final. El frontend pide una acción, el backend actualiza y devuelve la lista final ordenada. Después JavaScript reemplaza su estado local y renderiza”.</div>
+  </div>
+
+  <div class="concept">
+    <h3>Mini livecoding probable: agregar una confirmación antes de eliminar</h3>
+    <p>Una modificación simple que podrían pedirte es evitar borrar por accidente. Se puede hacer en el bloque donde detectás <code>delete-topic</code> o <code>delete-link</code>.</p>
+<pre><span class="key">if</span> (action === <span class="str">'delete-topic'</span>) {
+  <span class="key">const</span> confirmed = confirm(<span class="str">'¿Seguro que querés eliminar este tema?'</span>);
+  <span class="key">if</span> (!confirmed) return;
+
+  await request(<span class="str">`/topics/${topicId}`</span>, { method: <span class="str">'DELETE'</span> });
+  return;
+}</pre>
+    <p>Esto es frontend, mejora la experiencia de usuario, pero no reemplaza las validaciones del backend.</p>
+  </div>
+</section>
+
+<section id="variables">
+  <div class="section-header"><span class="section-num teal">02</span><h2>Variables, objetos y arrays</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>Variables: const y let</h3>
+    <p>Una variable es un nombre que guarda un valor. En JavaScript moderno se usa principalmente <code>const</code> y <code>let</code>.</p>
+<pre><span class="key">const</span> topicsList = document.querySelector(<span class="str">'#topics-list'</span>); <span class="cm">// no se reasigna</span>
+<span class="key">let</span> topics = window.initialTopics || [];                 <span class="cm">// cambia después de cada request</span></pre>
+    <ul>
+      <li><strong>const:</strong> usalo cuando no vas a reasignar esa variable.</li>
+      <li><strong>let:</strong> usalo cuando el valor puede cambiar.</li>
+      <li><strong>var:</strong> evitá usarlo en código moderno porque tiene reglas más confusas de alcance.</li>
+    </ul>
+  </div>
+  <div class="concept">
+    <h3>Objetos y arrays en tu proyecto</h3>
+    <p>Un tema es un objeto. La lista de temas es un array. Cada tema tiene otro array adentro llamado links.</p>
+<pre><span class="key">const</span> topic = {
+  id: <span class="str">'topic-node'</span>,
+  title: <span class="str">'Node.js y Express'</span>,
+  description: <span class="str">'Crear rutas y manejar HTTP'</span>,
+  votes: <span class="num">3</span>,
+  links: [
+    { id: <span class="str">'link-express'</span>, title: <span class="str">'Express docs'</span>, url: <span class="str">'https://expressjs.com/'</span>, votes: <span class="num">2</span> }
+  ]
+};</pre>
+  </div>
+</section>
+
+<section id="dom">
+  <div class="section-header"><span class="section-num amber">03</span><h2>DOM: cómo JS toca el HTML</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>DOM explicado fácil</h3>
+    <p>El DOM es el HTML convertido en una estructura que JavaScript puede leer y modificar. Si HTML es la página escrita, el DOM es la página viva dentro del navegador.</p>
+<pre><span class="key">const</span> topicForm = document.querySelector(<span class="str">'#topic-form'</span>);
+<span class="key">const</span> topicCount = document.querySelector(<span class="str">'#topic-count'</span>);
+
+topicCount.textContent = <span class="str">'3 temas'</span>;</pre>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Método / propiedad</th><th>Qué hace</th><th>Ejemplo en C8</th></tr></thead>
+      <tbody>
+        <tr><td class="td-strong"><code>querySelector()</code></td><td>Busca un elemento del DOM.</td><td><code>document.querySelector('#topics-list')</code></td></tr>
+        <tr><td class="td-strong"><code>textContent</code></td><td>Cambia texto simple.</td><td>Actualizar el contador de temas.</td></tr>
+        <tr><td class="td-strong"><code>innerHTML</code></td><td>Inserta HTML dentro de un contenedor.</td><td>Redibujar todos los temas.</td></tr>
+        <tr><td class="td-strong"><code>closest()</code></td><td>Busca el padre más cercano que coincida con un selector.</td><td>Encontrar la card del tema desde un botón.</td></tr>
+        <tr><td class="td-strong"><code>dataset</code></td><td>Lee atributos <code>data-*</code>.</td><td>Obtener <code>data-topic-id</code> o <code>data-action</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="eventos">
+  <div class="section-header"><span class="section-num red">04</span><h2>Eventos: clicks y formularios</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>addEventListener</h3>
+    <p>Un evento es algo que pasa en la página: click, submit, input, etc. Con <code>addEventListener</code> le decís a JS qué hacer cuando ocurra.</p>
+<pre>topicForm.addEventListener(<span class="str">'submit'</span>, async (event) => {
+  event.preventDefault(); <span class="cm">// evita que el form recargue la página</span>
+  await request(<span class="str">'/topics'</span>, {
+    method: <span class="str">'POST'</span>,
+    body: JSON.stringify(formDataToJson(topicForm))
+  });
+});</pre>
+  </div>
+  <div class="concept">
+    <h3>Event delegation</h3>
+    <p>Como los temas y enlaces se crean dinámicamente, no conviene poner un listener en cada botón nuevo. Mejor escuchás en el contenedor y detectás qué botón se apretó.</p>
+<pre>topicsList.addEventListener(<span class="str">'click'</span>, async (event) => {
+  <span class="key">const</span> button = event.target.closest(<span class="str">'button'</span>);
+  <span class="key">if</span> (!button) return;
+
+  <span class="key">const</span> action = button.dataset.action;
+
+  <span class="key">if</span> (action === <span class="str">'vote-topic'</span>) {
+    await request(<span class="str">`/topics/${topicId}/vote`</span>, { method: <span class="str">'POST'</span> });
+  }
+});</pre>
+  </div>
+  <div class="tip"><strong>Frase para defender:</strong><br>“Uso delegación de eventos porque los botones no existen todos desde el inicio; algunos aparecen cuando se renderizan nuevos temas o enlaces”.</div>
+</section>
+
+<section id="fetch">
+  <div class="section-header"><span class="section-num teal">05</span><h2>fetch, JSON y async/await</h2></div>
+  <div class="divider"></div>
+  <div class="flow">
+    <div class="flow-node"><div class="flow-line"><div class="dot"></div><div class="connector"></div></div><div class="flow-content"><h4>1. Usuario hace una acción</h4><p>Crear tema, votar, editar o eliminar.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="dot" style="border-color:#3ecfb0;background:rgba(62,207,176,.2)"></div><div class="connector"></div></div><div class="flow-content"><h4>2. JavaScript arma una request</h4><p>Usa fetch con método HTTP, headers y body JSON si hace falta.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="dot" style="border-color:#f7a94a;background:rgba(247,169,74,.2)"></div><div class="connector"></div></div><div class="flow-content"><h4>3. Express responde JSON</h4><p>El backend devuelve { topics: [...] } o un error.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="dot" style="border-color:#f76a6a;background:rgba(247,106,106,.2)"></div></div><div class="flow-content"><h4>4. Frontend renderiza</h4><p>Actualiza el array topics y llama a render().</p></div></div>
+  </div>
+  <div class="concept">
+    <h3>La función request de tu frontend</h3>
+<pre><span class="key">async function</span> request(path, options = {}) {
+  <span class="key">const</span> response = await fetch(path, {
+    headers: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+    ...options
+  });
+
+  <span class="key">const</span> data = await response.json();
+
+  <span class="key">if</span> (!response.ok) {
+    <span class="key">throw new Error</span>(data.error || <span class="str">'No se pudo completar la accion.'</span>);
+  }
+
+  topics = data.topics;
+  render();
+  <span class="key">return</span> data;
+}</pre>
+    <p>Esta función centraliza todas las requests. Así no repetís el mismo código en cada botón o formulario.</p>
+  </div>
+</section>
+
+<section id="render">
+  <div class="section-header"><span class="section-num amber">06</span><h2>Renderizado: convertir datos en HTML</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>render()</h3>
+    <p>La función <code>render()</code> mira el array <code>topics</code> y actualiza lo que se ve en pantalla.</p>
+<pre><span class="key">function</span> render() {
+  topicCount.textContent = <span class="str">`${topics.length} tema${topics.length === 1 ? '' : 's'}`</span>;
+
+  <span class="key">if</span> (topics.length === <span class="num">0</span>) {
+    topicsList.innerHTML = <span class="str">'&lt;p class="empty-state"&gt;Todavia no hay temas.&lt;/p&gt;'</span>;
+    <span class="key">return</span>;
+  }
+
+  topicsList.innerHTML = topics.map(renderTopic).join(<span class="str">''</span>);
+}</pre>
+  </div>
+  <div class="concept">
+    <h3>map + join</h3>
+    <p><code>map(renderTopic)</code> transforma cada tema en HTML. <code>join('')</code> une todos esos pedazos en un solo string para meterlo en <code>innerHTML</code>.</p>
+  </div>
+</section>
+
+<section id="seguridad">
+  <div class="section-header"><span class="section-num red">07</span><h2>Errores, seguridad y buenas prácticas</h2></div>
+  <div class="divider"></div>
+  <div class="card-grid">
+    <div class="card"><span class="card-icon">🚫</span><div class="card-title">Errores HTTP</div><p>Si el servidor responde 400 o 404, <code>response.ok</code> es false. Tu frontend lanza un error y muestra el mensaje.</p></div>
+    <div class="card"><span class="card-icon">🧼</span><div class="card-title">escapeHtml</div><p>Convierte caracteres peligrosos como <code>&lt;</code> y <code>&gt;</code> en texto seguro para que no se ejecute HTML.</p></div>
+    <div class="card"><span class="card-icon">✅</span><div class="card-title">required y type=url</div><p>Son validaciones del navegador. Ayudan, pero no reemplazan las validaciones del backend.</p></div>
+    <div class="card"><span class="card-icon">📦</span><div class="card-title">Estado local</div><p><code>topics</code> es la copia local en el navegador. La fuente persistente real es el archivo <code>data/db.json</code> del servidor.</p></div>
+  </div>
+  <div class="warnbox"><strong>Ojo:</strong><br>El frontend puede validar, pero el backend siempre tiene que validar también. Desde Thunder Client alguien puede saltarse el HTML y mandar cualquier JSON.</div>
+</section>
+
+<section id="cheatsheet">
+  <div class="section-header"><span class="section-num teal">08</span><h2>Cheatsheet JS para livecoding</h2></div>
+  <div class="divider"></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Necesidad</th><th>Código base</th><th>Uso típico</th></tr></thead>
+      <tbody>
+        <tr><td class="td-strong">Seleccionar elemento</td><td><code>document.querySelector('#id')</code></td><td>Tomar un form, lista o botón.</td></tr>
+        <tr><td class="td-strong">Escuchar submit</td><td><code>form.addEventListener('submit', fn)</code></td><td>Crear o actualizar datos.</td></tr>
+        <tr><td class="td-strong">Evitar recarga</td><td><code>event.preventDefault()</code></td><td>Controlar formularios con JS.</td></tr>
+        <tr><td class="td-strong">Leer formulario</td><td><code>Object.fromEntries(new FormData(form).entries())</code></td><td>Convertir inputs en objeto.</td></tr>
+        <tr><td class="td-strong">Enviar JSON</td><td><code>body: JSON.stringify(data)</code></td><td>Mandar datos a Express.</td></tr>
+        <tr><td class="td-strong">Esperar respuesta</td><td><code>const data = await response.json()</code></td><td>Leer JSON del servidor.</td></tr>
+        <tr><td class="td-strong">Renderizar lista</td><td><code>items.map(renderItem).join('')</code></td><td>Convertir array en HTML.</td></tr>
+        <tr><td class="td-strong">Leer data-*</td><td><code>button.dataset.action</code></td><td>Saber qué botón se tocó.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="preguntas">
+  <div class="section-header"><span class="section-num">09</span><h2>Preguntas sobre JavaScript que te pueden hacer</h2></div>
+  <div class="divider"></div>
+  <div class="tip"><strong>Tip:</strong> hacé click en cada pregunta para ver la respuesta.</div>
+  <div id="questions-container"></div>
+</section>
+
+<section id="checklist">
+  <div class="section-header"><span class="section-num red">10</span><h2>Checklist antes de defender JS</h2></div>
+  <div class="divider"></div>
+  <div class="checklist">
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Entiendo cliente vs servidor</strong>Frontend JS corre en el navegador; Express corre en Node.js.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Sé explicar DOM</strong>JS modifica el HTML vivo de la página.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Sé explicar eventos</strong>submit, click, preventDefault y event delegation.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Sé explicar fetch</strong>Request HTTP desde navegador hacia Express.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Sé explicar render</strong>Datos actualizados → HTML actualizado.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Sé explicar errores</strong>response.ok, try/catch y showMessage.</div></div>
+  </div>
+</section>
+
+</main>
+<footer>Challenge 8 — JavaScript puro // Entender antes de tocar código</footer>
+<script>const jsQuestions = [{"cat": "Base JS", "difficulty": "easy", "q": "¿Qué es JavaScript en este challenge?", "a": "Es el lenguaje que hace interactiva la página en el navegador. En tu C8 se usa para escuchar clicks, leer formularios, hacer fetch al servidor y actualizar el HTML visible sin recargar toda la página."}, {"cat": "Base JS", "difficulty": "easy", "q": "¿JavaScript es lo mismo que Node.js?", "a": "No. JavaScript es el lenguaje. Node.js es un entorno que permite ejecutar JavaScript en el servidor. En tu proyecto hay JavaScript del servidor con Node/Express y JavaScript del cliente en public/js/app.js."}, {"cat": "Base JS", "difficulty": "medium", "q": "¿Por qué se usa const y let?", "a": "const se usa cuando no vas a reasignar la variable. let se usa cuando el valor puede cambiar. En tu frontend topics usa let porque después de cada respuesta del servidor se actualiza con data.topics."}, {"cat": "DOM", "difficulty": "easy", "q": "¿Qué es el DOM?", "a": "Es la representación en objetos del HTML cargado en el navegador. Cuando hacés document.querySelector, estás buscando elementos del DOM para leerlos, modificarlos o escuchar eventos."}, {"cat": "DOM", "difficulty": "medium", "q": "¿Para qué sirve document.querySelector?", "a": "Sirve para seleccionar el primer elemento que coincida con un selector CSS. Por ejemplo document.querySelector(\"#topic-form\") busca el formulario con id topic-form."}, {"cat": "DOM", "difficulty": "medium", "q": "¿Qué hace innerHTML?", "a": "Permite reemplazar el contenido HTML interno de un elemento. En tu app se usa para redibujar la lista completa de temas cuando cambia el array topics."}, {"cat": "Eventos", "difficulty": "easy", "q": "¿Qué es addEventListener?", "a": "Es una forma de decirle al navegador: cuando pase este evento, ejecutá esta función. Por ejemplo, cuando se envía un formulario, se ejecuta una función submit."}, {"cat": "Eventos", "difficulty": "medium", "q": "¿Por qué se usa event.preventDefault()?", "a": "Porque un formulario HTML normalmente recarga la página al enviarse. preventDefault evita ese comportamiento y permite manejar el envío con fetch."}, {"cat": "Eventos", "difficulty": "hard", "q": "¿Qué es event delegation?", "a": "Es escuchar eventos en un contenedor padre, como topicsList, y detectar qué botón específico fue clickeado. Sirve porque los temas y enlaces se renderizan dinámicamente."}, {"cat": "Datos", "difficulty": "easy", "q": "¿Qué es un array?", "a": "Es una lista ordenada de elementos. En tu app topics es un array de temas. Cada tema tiene datos como title, description, votes y links."}, {"cat": "Datos", "difficulty": "medium", "q": "¿Qué es un objeto?", "a": "Es una estructura con pares clave-valor. Un tema es un objeto: { id, title, description, votes, links }. Un enlace también es un objeto."}, {"cat": "Datos", "difficulty": "medium", "q": "¿Qué hace map en render?", "a": "map recorre un array y transforma cada elemento en otra cosa. En tu app transforma cada topic en un bloque HTML con renderTopic."}, {"cat": "Fetch", "difficulty": "easy", "q": "¿Qué es fetch?", "a": "Es una función del navegador para hacer requests HTTP al servidor. En tu proyecto se usa para POST, PUT y DELETE sin recargar la página."}, {"cat": "Fetch", "difficulty": "medium", "q": "¿Por qué se manda Content-Type application/json?", "a": "Porque el frontend envía datos como JSON. El servidor necesita saber ese formato para que express.json() lo convierta en req.body."}, {"cat": "Fetch", "difficulty": "medium", "q": "¿Para qué sirve JSON.stringify?", "a": "Convierte un objeto JavaScript en texto JSON. fetch no puede enviar directamente un objeto común como body HTTP; por eso se transforma."}, {"cat": "Fetch", "difficulty": "hard", "q": "¿Por qué request es async?", "a": "Porque fetch tarda un tiempo en recibir respuesta. async/await permite esperar esa respuesta sin bloquear toda la página."}, {"cat": "Errores", "difficulty": "medium", "q": "¿Qué hace if (!response.ok)?", "a": "Detecta respuestas HTTP con error, como 400 o 404. Si el servidor responde error, el frontend lanza una excepción y muestra el mensaje."}, {"cat": "Seguridad", "difficulty": "medium", "q": "¿Para qué sirve escapeHtml?", "a": "Evita que texto ingresado por usuarios se interprete como HTML real. Así se reduce el riesgo de inyectar scripts o romper la interfaz."}, {"cat": "Defensa", "difficulty": "hard", "q": "¿Sin JavaScript puro funcionaría?", "a": "La página inicial podría renderizarse con EJS, pero no tendría interacciones dinámicas como votar, editar o actualizar sin recargar. Para cumplir el challenge, necesitás JS del lado cliente."}, {"cat": "C8 aplicado", "difficulty": "medium", "q": "¿Qué relación hay entre index.ejs y public/js/app.js?", "a": "index.ejs renderiza la primera página desde el servidor y carga los temas iniciales en window.initialTopics. Después public/js/app.js toma esos datos, escucha eventos y actualiza la interfaz con render()."}, {"cat": "C8 aplicado", "difficulty": "hard", "q": "¿Por qué después de votar se vuelve a renderizar toda la lista?", "a": "Porque votar puede cambiar el orden de los temas o enlaces. El backend devuelve la lista actualizada y ordenada, entonces el frontend reemplaza topics y redibuja todo para mostrar el orden correcto."}, {"cat": "C8 aplicado", "difficulty": "medium", "q": "¿Qué diferencia hay entre topics del frontend y db.json?", "a": "topics es una copia temporal en memoria del navegador. db.json es donde se guardan realmente los datos del servidor. Si recargás, la fuente importante vuelve a ser lo que lee Express desde db.json."}, {"cat": "C8 aplicado", "difficulty": "hard", "q": "¿Por qué usás data-action en los botones?", "a": "Porque permite identificar qué acción quiere hacer el usuario con un solo listener general: votar, editar, eliminar, crear link, etc. Es clave para manejar elementos renderizados dinámicamente."}];
+
+function renderQuestions(list, containerId){
+  const c = document.getElementById(containerId);
+  const by = {};
+  list.forEach((q,i) => { if(!by[q.cat]) by[q.cat] = []; by[q.cat].push({...q, idx:i}); });
+  let html = '';
+  let n = 1;
+  for (const [cat, qs] of Object.entries(by)) {
+    html += `<div class="q-category">${cat}</div>`;
+    qs.forEach(q => {
+      const label = q.difficulty === 'easy' ? 'fácil' : q.difficulty === 'medium' ? 'medio' : 'difícil';
+      html += `<div class="q-item" onclick="toggleQ(this)"><div class="q-num">${String(n).padStart(2,'0')}</div><div style="flex:1"><div class="q-text">${q.q}</div><div class="q-answer">${q.a}</div></div><div class="q-difficulty ${q.difficulty}">${label}</div></div>`;
+      n++;
+    });
+  }
+  c.innerHTML = html;
+}
+
+renderQuestions(jsQuestions, 'questions-container');
+
+function toggleQ(el){ el.classList.toggle('open'); }
+function toggleCheck(el){ el.classList.toggle('checked'); el.textContent = el.classList.contains('checked') ? '✓' : ''; }
+const navLinks = document.querySelectorAll('nav a');
+const sections = document.querySelectorAll('section');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 130) current = s.id; });
+  navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+});
+</script>
+</body>
+</html>
